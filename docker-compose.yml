@@ -1,0 +1,24 @@
+services:
+  mariadb:
+    image: mariadb:11.4
+    container_name: biblioteca-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_senha}
+      MARIADB_DATABASE: biblioteca
+      # Usuário da aplicação (os scripts não usam root)
+      MARIADB_USER: ${DB_USER:-biblioteca_app}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-app_senha}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      # Executados em ordem alfabética apenas na primeira inicialização do volume
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  mariadb_data:
